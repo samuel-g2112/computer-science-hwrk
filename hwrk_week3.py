@@ -118,26 +118,78 @@ def get_event():
 
     if rstatus == "social":
         if istatus == "positive":
-            points = (random.randint(1,16))
+            points = (random.randint(5,50))
             event = random.choice(social_benefits)
         elif istatus == "negative":
-            points = (random.randint(1,16)) * -1
+            points = (random.randint(5,50)) * -1
             event = random.choice(social_disasters)
     elif rstatus == "economic":
         if istatus == "positive":
-            points = (random.randint(1,16))
+            points = (random.randint(5,50))
             event = random.choice(economic_benefits)
         elif istatus == "negative":
-            points = (random.randint(1,16)) * -1
+            points = (random.randint(5,50)) * -1
             event = random.choice(economic_disasters)
     elif rstatus == "natural":
         if istatus == "positive":
-            points = (random.randint(1,16))
+            points = (random.randint(5,50))
             event = random.choice(natural_benefits)
         elif istatus == "negative":
-            points = (random.randint(1,16)) * -1
+            points = (random.randint(5,50)) * -1
             event = random.choice(natural_disasters)
     return event, points, rstatus
+
+
+def highscore(score):
+    try:
+        with open("civhighscore.txt", "r") as log:
+            currentbest = int(log.read())
+    except (FileNotFoundError, ValueError):
+        currentbest = 0
+
+    if score > currentbest:
+        with open("civhighscore.txt", "w") as log:
+            log.write(str(score))
+        return True
+    else:
+        return False
+
+def newyearmessage():
+    print("Year:", year)
+    print(event)
+    print(f"{points} {rstatus} points")
+    print(f"Social: {socialvalue}")
+    print(f"Economic: {economicvalue}")
+    print(f"Natural: {naturalvalue}")
+
+def lostmessage(message):
+        clear()
+        print("Year:", year)
+        print("\n")
+        print(f"Social: {socialvalue}")
+        print(f"Economic: {economicvalue}")
+        print(f"Natural: {naturalvalue}")
+        print("\n")
+        print(message)
+        print("You lost!")
+        hscore = highscore(year)
+        if hscore == True:
+            print(f"New highscore!")
+
+def checklost():
+    if socialvalue <= 0:
+        message = "Your citizens manifested, and your civilization fell off."
+        lostmessage(message)
+        return False
+    if economicvalue <= 0:
+        message = "Your civilization has no more money to trade, so allied civilizations betrayed you."
+        lostmessage(message)
+        return False
+    if naturalvalue <= 0:
+        message = "There is no more food and water, so everyone in your civilization left."
+        lostmessage(message)
+        return False
+    return True
 
 name = setup()
 while game == True:
@@ -145,6 +197,7 @@ while game == True:
     clear()
     event, points, rstatus = get_event()
 
+    year += 1
 
     if rstatus == "social":
         socialvalue = socialvalue + points
@@ -153,49 +206,6 @@ while game == True:
     elif rstatus == "natural":
             naturalvalue = naturalvalue + points
 
-    print("Year:", year)
+    newyearmessage()
 
-    print("\n")
-    print(event)
-    print("\n")
-    print(f"{points} {rstatus} points")
-    print("\n")
-    print(f"Social: {socialvalue}")
-    print(f"Economic: {economicvalue}")
-    print(f"Natural: {naturalvalue}")
-
-    if socialvalue <= 0:
-        clear()
-        print("Year:", year)
-        print("\n")
-        print(f"Social: {socialvalue}")
-        print(f"Economic: {economicvalue}")
-        print(f"Natural: {naturalvalue}")
-        print("\n")
-        print(f"Your citizens manifested, and {name} fell off.")
-        print("You lost!")
-        game = False
-    if economicvalue <= 0:
-        clear()
-        print("Year:", year)
-        print("\n")
-        print(f"Social: {socialvalue}")
-        print(f"Economic: {economicvalue}")
-        print(f"Natural: {naturalvalue}")
-        print("\n")
-        print(f"{name} has no more money to trade, so allied betrayed you.")
-        print("You lost!")
-        game = False
-    if naturalvalue <= 0:
-        clear()
-        print("Year:", year)
-        print("\n")
-        print(f"Social: {socialvalue}")
-        print(f"Economic: {economicvalue}")
-        print(f"Natural: {naturalvalue}")
-        print("\n")
-        print(f"There is no more food and water, so everyone in {name} left.")
-        print("You lost!")
-        game = False
-
-    year += 1
+    game = checklost()
